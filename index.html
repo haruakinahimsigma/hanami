@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hanami</title>
+<link rel="icon" id="fav" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@200;300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="bg"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
+<div id="grain"></div>
+<div id="lights"></div>
+<canvas id="petals"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <g id="fl">
+    <g fill="currentColor">
+      <ellipse rx="4" ry="6.5" cy="-5"/><ellipse rx="4" ry="6.5" cy="-5" transform="rotate(72)"/>
+      <ellipse rx="4" ry="6.5" cy="-5" transform="rotate(144)"/><ellipse rx="4" ry="6.5" cy="-5" transform="rotate(216)"/>
+      <ellipse rx="4" ry="6.5" cy="-5" transform="rotate(288)"/>
+    </g>
+    <circle r="1.7" fill="#e0457b" opacity=".85"/>
+  </g>
+</defs></svg>
+
+<nav>
+  <div class="logo"><svg viewBox="-12 -12 24 24" style="color:var(--accent)"><use href="#fl"/></svg></div>
+  <button data-view="home" class="active"><i class="ic" data-i="home"></i><span>Home</span></button>
+  <button data-view="browser"><i class="ic" data-i="globe"></i><span>Browser</span></button>
+  <button data-view="music"><i class="ic" data-i="music"></i><span>Music</span></button>
+  <button data-view="settings"><i class="ic" data-i="sliders"></i><span>Settings</span></button>
+</nav>
+
+<main>
+  <section id="home" class="view active">
+    <div id="trees"></div>
+    <div class="hero">
+      <div id="clock">--:--</div>
+      <div id="greet"></div>
+      <form id="homeSearch"><i class="ic" data-i="search"></i><input id="homeInput" placeholder="Search or enter a URL" autocomplete="off"><button>Go</button></form>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </section>
+
+  <section id="browser" class="view">
+    <form id="bar">
+      <button type="button" id="back"><i class="ic" data-i="left"></i></button>
+      <button type="button" id="fwd"><i class="ic" data-i="right"></i></button>
+      <button type="button" id="reload"><i class="ic" data-i="reload"></i></button>
+      <input id="url" placeholder="Search or enter a URL" autocomplete="off">
+    </form>
+    <iframe id="sj-frame"></iframe>
+  </section>
+
+  <section id="music" class="view">
+    <h2>Music</h2>
+    <div class="tabs"><button data-src="sc" class="active">SoundCloud</button><button data-src="yt">YouTube</button></div>
+    <form id="musicSearch"><input id="musicInput" placeholder="Search songs, artists..." autocomplete="off"><button>Search</button></form>
+    <div id="results"></div>
+  </section>
+
+  <section id="settings" class="view">
+    <h2>Settings</h2>
+    <div id="settingsBody"></div>
+  </section>
+
+  <div id="player" hidden>
+    <div class="now"><img id="pArt" alt=""><div class="meta"><b id="pTitle"></b><small id="pArtist"></small></div></div>
+    <div class="ctrl">
+      <div class="btns"><button id="prev"><i class="ic" data-i="prev"></i></button><button id="play" class="big"><i class="ic" data-i="play"></i></button><button id="next"><i class="ic" data-i="next"></i></button></div>
+      <div class="seek"><small id="tCur">0:00</small><progress id="prog" value="0" max="1"></progress><small id="tDur">0:00</small></div>
+    </div>
+    <input type="range" id="vol" min="0" max="1" step="0.01" value="0.8">
+  </div>
+</main>
+
+<audio id="audio"></audio>
+<script src="/bootstrap-init.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
