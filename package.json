@@ -1,0 +1,12 @@
+{
+  "name": "hanami",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@mercuryworkshop/proxy-bootstrap": "latest",
+    "express": "^4.21.0",
+    "ws": "^8.18.0"
+  }
+}
