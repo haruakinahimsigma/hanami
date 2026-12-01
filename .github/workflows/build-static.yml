@@ -1,0 +1,27 @@
+name: Build Static Site
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - name: Start server and grab files
+        run: |
+          npm start &
+          sleep 8
+          mkdir -p static_site
+          cp -r public/* static_site/ || true
+          wget -r -np -nH -P static_site http://localhost:3030/ || true
+          curl -s http://localhost:3030/sw.js -o static_site/sw.js || true
+          kill %1 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-pages-site
+          path: static_site/
