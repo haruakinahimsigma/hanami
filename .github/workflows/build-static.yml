@@ -15,11 +15,10 @@ jobs:
       - name: Start server and grab all bootstrap files
         run: |
           npm start &
-          sleep 8
+          sleep 10
           mkdir -p static_site
           cp -r public/* static_site/ || true
 
-          # Grab index.html and parse every script/worker path from it and bootstrap
           node -e '
             const fs = require("fs");
             const path = require("path");
@@ -28,7 +27,7 @@ jobs:
             const fetchUrl = (urlPath) => new Promise((resolve) => {
               http.get("http://localhost:3030" + urlPath, (res) => {
                 if (res.statusCode !== 200) return resolve(null);
-                const chunks = [];
+                const chunks = new Array();
                 res.on("data", (c) => chunks.push(c));
                 res.on("end", () => resolve(Buffer.concat(chunks)));
               }).on("error", () => resolve(null));
@@ -36,7 +35,18 @@ jobs:
 
             (async () => {
               const visited = new Set();
-              const queue = ["/", "/sw.js", "/wisp.js", "/bootstrap.js"];
+              const queue = new Array(
+                "/",
+                "/sw.js",
+                "/bootstrap.js",
+                "/scram/scramjet.all.js",
+                "/scram/scramjet.sync.js",
+                "/scram/scramjet.wasm.wasm",
+                "/baremux/index.js",
+                "/baremux/worker.js",
+                "/libcurl/index.mjs",
+                "/libcurl/worker.js"
+              );
 
               while (queue.length) {
                 const p = queue.shift();
@@ -46,24 +56,29 @@ jobs:
                 const buf = await fetchUrl(p);
                 if (!buf) continue;
 
-                const cleanPath = p.split("?")[0];
+                const cleanPath = p.split("?").at(0);
                 const outFile = path.join("static_site", cleanPath === "/" ? "index.html" : cleanPath);
                 fs.mkdirSync(path.dirname(outFile), { recursive: true });
                 fs.writeFileSync(outFile, buf);
-                console.log("Saved:", cleanPath);
+                console.log("SAVED OK:", cleanPath);
 
-                // Scan HTML and JS files for nested script/wasm/worker paths
                 if (/\.(html|js|mjs)$/.test(outFile)) {
                   const text = buf.toString("utf8");
                   const matches = text.matchAll(/["'\''`](\/[a-zA-Z0-9_.\-\/]+\.(?:js|mjs|wasm|json))["'\''`]/g);
-                  for (const m of matches) queue.push(m[1]);
+                  for (const m of matches) queue.push(m.at(1));
                 }
               }
             })();
           '
+
+          # Point any /wisp/ reference to Mercury Workshop public Wisp server
+          find static_site -type f \( -name "*.html" -o -name "*.js" -o -name "*.mjs" \) -exec sed -i 's|"/wisp/"|"wss://wisp.mercurywork.shop/"|g' {} +
+          find static_site -type f \( -name "*.html" -o -name "*.js" -o -name "*.mjs" \) -exec sed -i "s|'/wisp/'|'wss://wisp.mercurywork.shop/'|g" {} +
+
+          echo "=== FILES IN ZIP ==="
+          find static_site -type f
           kill %1 || true
       - uses: actions/upload-artifact@v4
         with:
           name: cloudflare-pages-site
           path: static_site/
-
